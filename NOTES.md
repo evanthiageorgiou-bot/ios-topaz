@@ -435,3 +435,17 @@ What it took today (in order): 0058 HID services (Apple IOHIDFamily-1915 user cl
   marker, it is TouchComm v2 (crc6 headers): log says "bad marker", falls back to FT probe.
 - Host-tested: report-config scan + bit parser (2 fingers + release). Syntax-checked with stubs.
 - Unverified until first boot: v1 vs v2, app-info offsets on this firmware, coordinate max.
+
+## 2026-12-06 — zephyr display: 0952 + shim/mkadt 2396 (PC-only, NOT yet CI-built)
+- Real panel (adb on the phone): 1080x2396, 120/90/60 Hz, 450 dpi, AMOLED with FOD.
+  It is a Xiaomi panel NOT in the QC display-dt clone: r66451-hd-plus is 720x1560 and
+  td4330-truly-v2 is 1080x2280 (QC IDP reference panels) -> PORT plan's panel guess was wrong.
+- Scanout needs no panel init: SweetFramebuffer continues the ABL splash and sizes from boot
+  video. MDP 0x5e00000 / CTL0 0x5e02000 / VIG0 0x5e05000 / INTF1 0x5e6b800 / DSI0 0x5e94000
+  and splash 0x5c000000+0xf00000 are identical on zephyr (bengal-sde-common.dtsi,
+  bengal-sde-display.dtsi).
+- 0952: SweetHID touch mapping reads the panel size from PE_current_console (was 1080x2400).
+- shim: `ZEPHYR=1 ./build.sh` -> FB_H 2396. mkadt --zephyr: FB_H and native canvas 2396.
+- Left as-is: early bootstrap console stays 2400 rows (bottom 4 rows off-panel, harmless,
+  inside the reserved splash region). Brightness DCS 0x51 0..0x7ff is topaz's scale and
+  stays opt-in (sweetbl=1); the zephyr DBV range is unknown (sysfs root-only).
