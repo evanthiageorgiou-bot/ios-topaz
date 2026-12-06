@@ -449,3 +449,16 @@ What it took today (in order): 0058 HID services (Apple IOHIDFamily-1915 user cl
 - Left as-is: early bootstrap console stays 2400 rows (bottom 4 rows off-panel, harmless,
   inside the reserved splash region). Brightness DCS 0x51 0..0x7ff is topaz's scale and
   stays opt-in (sweetbl=1); the zephyr DBV range is unknown (sysfs root-only).
+
+## 2026-12-06 — zephyr kernel CI + first boot image (NOT booted: bootloader still LOCKED)
+- Fork: github.com/evanthiageorgiou-bot/ios-topaz, branch zephyr. macos-14 runners are retired
+  (run 47636064778 "not supported") -> workflow now runs-on macos-15 (oldest = Xcode 16.0).
+- CI 47636141256 SUCCESS (10m56s) with Xcode 16.0 iig; 0951 + 0952 applied (log), only dxb's
+  own 4 patches skipped (iobuffermemd_monterey, skywalk_sonoma, syntax_checker_sonoma,
+  TrustCache). Kernel -> research/ci-47636141256/kernel.development.sweet (gitignored).
+- Image: shim/out/shim-boot-zephyr-0952.img (17,616,896 B, sha256 2e6f220d...85d8f7) =
+  that kernel + shim/out/zephyr-0952.adt (--zephyr --native, default low-bank memory) +
+  cmdline "debug=0xc serial=3 cpus=4 keepsyms=1 -noprogress sweettouchdelay=20", shim
+  ZEPHYR=1. No root FS: expect kernel console only (watch SWEET FB / SWEET HID / SWEET TOUCH).
+- Rescue: rom-recovery-307.zip is TRUNCATED (756,580,352 of 5,365,397,532 B; md5 mismatch).
+  Original URL not recorded; needs re-download before unlock day.
