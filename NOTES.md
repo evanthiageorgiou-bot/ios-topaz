@@ -425,3 +425,13 @@ What it took today (in order): 0058 HID services (Apple IOHIDFamily-1915 user cl
      cpu_init, before arm_vm_init.
   5. panic hook at top of panic_trap_to_debugger: va_copy + _doprnt(fmt, &copy, sweet_early_putc, 16).
   Verify with tools/xnu-cc.py (compile+symbols) and patch-order simulation before the single CI run.
+
+## 2026-12-06 — zephyr touch: 0951-zephyr-touch-synaptics-tcm.patch (PC-only, NOT yet CI-built)
+- Applies after 0950 (last sweet_touch.c patch); chain verified with git apply.
+- Board select: "xiaomi,zephyr" in ADT root compatible (mkadt --zephyr), override sweetzephyr=0/1.
+- zephyr pins: reset 71, IRQ 80, touch_vdd 84 (WEST); 200 ms power delay, 20 ms reset, 250 ms settle.
+- TCM v1 framing (a5/code/len16, continued reads a5 03) written from the public v1 driver
+  layout; the cloned SYNA tcm-v2 repo lacks core_v1.c. If the IC answers without the a5
+  marker, it is TouchComm v2 (crc6 headers): log says "bad marker", falls back to FT probe.
+- Host-tested: report-config scan + bit parser (2 fingers + release). Syntax-checked with stubs.
+- Unverified until first boot: v1 vs v2, app-info offsets on this firmware, coordinate max.
